@@ -1,0 +1,44 @@
+name: Compilar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Compilar APK (debug)
+        run: gradle assembleDebug --no-daemon
+
+      - name: Guardar APK como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: RadarWifi-APK
+          path: build/outputs/apk/debug/*.apk
+
+      - name: Publicar APK en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=$(ls build/outputs/apk/debug/*.apk | head -n1)
+          cp "$APK" RadarWifi.apk
+          gh release delete ultima --yes --cleanup-tag || true
+          gh release create ultima RadarWifi.apk --target "$GITHUB_SHA" \
+            --title "Radar WiFi - ultima version" \
+            --notes "APK compilado automaticamente (commit ${GITHUB_SHA::7})."
