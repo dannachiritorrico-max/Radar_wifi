@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Radar WiFi</title>
+<style>
+:root{--bg:#fff4fa;--card:#fff;--ink:#3a1030;--mut:#7a5a70;--p:#d6177a;--on:#fff;--soft:#ffe3f1;--line:#f1cde0;
+--ok:#067647;--okbg:#e3f8ec;--mid:#b54708;--midbg:#fff1d6;--bad:#b42318;--badbg:#fde4e1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Roboto,sans-serif;padding:16px 14px 48px;max-width:560px}
+h1{font-size:1.6rem;margin:0;color:var(--p);font-weight:800}
+h2{font-size:1.1rem;margin:0 0 10px;font-weight:700}
+p{margin:6px 0}
+.hint{color:var(--mut);font-size:.9rem}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+.pill{border-radius:99px;padding:6px 14px;font-size:.9rem;font-weight:600;background:var(--soft);color:var(--mut)}
+.pill.on{background:var(--p);color:var(--on)}
+.banner{border-radius:14px;padding:12px 14px;background:var(--midbg);color:var(--mid);font-size:.95rem;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px}
+button{font:inherit;font-weight:600;color:var(--p);background:var(--card);border:2px solid var(--p);border-radius:12px;padding:10px 14px;min-height:46px;cursor:pointer}
+button:active{background:var(--p);color:var(--on)}
+.wide{width:100%;margin-top:8px}
+.soft{border-color:var(--line);color:var(--mut)}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px;width:100%;min-width:0;min-height:46px}
+input:focus{outline:none;border-color:var(--p)}
+input[type=range]{padding:0;accent-color:var(--p);border:none;background:none}
+label{display:block;font-size:.9rem;color:var(--mut);margin-bottom:4px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:6px;background:var(--soft);padding:5px;border-radius:16px}
+.seg button{flex:1;border:none;background:none;color:var(--mut);padding:10px 4px;min-height:44px;font-size:.95rem}
+.seg button.on{background:var(--p);color:var(--on)}
+/* Resultado principal */
+.hero{border-radius:26px;padding:24px 16px 20px;text-align:center;background:var(--soft);margin-top:14px;--c:var(--p)}
+.hero.c0{background:var(--okbg);--c:var(--ok)}.hero.c1{background:var(--midbg);--c:var(--mid)}.hero.c2{background:var(--badbg);--c:var(--bad)}
+.hero .cat{font-size:1.7rem;font-weight:800;color:var(--c)}
+.hero .big{font-size:4.6rem;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.hero .big small{font-size:1.5rem;font-weight:600;color:var(--mut)}
+.bars{display:flex;gap:6px;align-items:flex-end;height:36px;justify-content:center;margin:10px 0 4px}
+.bars i{width:12px;border-radius:4px;background:var(--line)}
+.bars i:nth-child(1){height:25%}.bars i:nth-child(2){height:50%}.bars i:nth-child(3){height:75%}.bars i:nth-child(4){height:100%}
+.bars i.on{background:var(--c)}
+.sub{font-size:1.05rem;margin:4px 0}
+/* Radar */
+.rwrap{position:relative;max-width:520px;margin:0 auto}
+svg{width:100%;height:auto;display:block;overflow:visible}
+.disc{fill:var(--bg);stroke:var(--p);stroke-width:3}
+.ring{fill:none;stroke:var(--line);stroke-width:2}
+.ax{stroke:var(--line);stroke-width:2}
+.rl{fill:var(--mut);font-size:22px;font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.al{fill:var(--mut);font-size:22px;font-weight:600;text-anchor:middle;dominant-baseline:middle}
+.est{fill:none;stroke-width:3;stroke-dasharray:9 7}
+.dot{stroke:var(--card);stroke-width:4}
+.me{fill:var(--p);stroke:var(--card);stroke-width:4}
+.man{fill:none;stroke:var(--p);stroke-width:3;stroke-dasharray:5 4}
+.lb{fill:var(--ink);font-size:24px;font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:6px}
+.zoom{position:absolute;right:0;top:0;display:flex;flex-direction:column;gap:8px}
+.zoom button{width:46px;padding:0;font-size:1.4rem}
+.foot{display:flex;justify-content:space-between;font-size:.9rem;color:var(--mut);margin-top:8px}
+/* Detalles */
+details{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-top:14px;padding:0 16px}
+summary{padding:15px 0;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"＋";color:var(--p)}
+details[open] summary::after{content:"－"}
+details>div{padding-bottom:16px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{background:var(--bg);border-radius:12px;padding:8px 10px;min-width:0}
+.chip b{display:block;overflow-wrap:anywhere;font-size:.95rem}
+.chip span{font-size:.8rem;color:var(--mut)}
+code{color:var(--p);font-size:.9rem}
+.spark{width:100%;height:90px;margin-top:12px;background:repeating-linear-gradient(0deg,var(--line) 0 1px,transparent 1px 22px);border-radius:8px}
+.spark polyline{fill:none;vector-effect:non-scaling-stroke}
+#sparkR{stroke:var(--mut);stroke-width:1.5;opacity:.55}
+#spark{stroke:var(--p);stroke-width:3}
+#mt th,#mt td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}#mt th{color:var(--mut);font-weight:600}#mt td:first-child,#mt th:first-child{text-align:left}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mrow button{padding:4px 12px;min-height:38px}
+.peer{display:block;padding:12px 0;border-bottom:1px solid var(--line)}
+.scale{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:14px 0}
+.scale span{padding:10px 0;border-radius:12px;background:var(--card);color:var(--mut);font-weight:700}
+.scale span.on{background:var(--c);color:#fff}
+.hero .cat{font-size:3.2rem;line-height:1.1}
+.hero .big{font-size:2rem}
+.hero .big small{font-size:1.1rem}
+body{background:linear-gradient(180deg,#ffd9ee,#fff4fa 340px,#f4eeff) fixed}
+header{background:linear-gradient(120deg,#d6177a,#7b3fe4);border-radius:22px;padding:14px 16px;box-shadow:0 8px 20px #d6177a40}
+header h1{color:#fff}header .pill,header .pill.on{background:#fff;color:#a4125f}
+.card,details{box-shadow:0 6px 18px #7b3fe41a}
+.hero{background:#fff;border:3px solid var(--c);box-shadow:0 10px 26px #7b3fe426;transition:border-color .6s}
+.hero.c0,.hero.c1,.hero.c2{background:linear-gradient(180deg,var(--tint),#fff 70%)}
+.hero.c0{--tint:#d9f7e6}.hero.c1{--tint:#ffedc7}.hero.c2{--tint:#ffdeda}
+.hero .cat{transition:color .6s}
+.orb{position:relative;width:110px;height:110px;margin:0 auto 6px;display:grid;place-items:center}
+.orb i{position:absolute;inset:0;border-radius:50%;border:3px solid var(--c);opacity:0;animation:wave 2.4s ease-out infinite}
+.orb i:nth-child(2){animation-delay:.8s}.orb i:nth-child(3){animation-delay:1.6s}
+.orb svg{width:68px;height:68px;padding:12px;border-radius:50%;background:var(--c);fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;transition:background .6s;animation:float 2.4s ease-in-out infinite}
+@keyframes wave{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+@keyframes float{50%{transform:translateY(-4px)}}
+.scale span{background:#f3ecf7;transition:transform .4s,background .4s}
+.scale span.on{background:var(--c);transform:scale(1.08);box-shadow:0 5px 12px #0003}
+.sweep{transform-origin:300px 300px;animation:spin 4s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ping{fill:none;stroke:var(--p);stroke-width:3;transform-origin:300px 300px;animation:ping 2s ease-out infinite}
+@keyframes ping{from{transform:scale(1);opacity:.8}to{transform:scale(4);opacity:0}}
+button{transition:transform .15s}button:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Radar WiFi</h1>
+  <span class="pill" id="pill">Iniciando</span>
+</header>
+
+<div class="banner" id="msg" hidden></div>
+<button id="perm" class="wide" hidden>Dar permiso de ubicación</button>
+
+<div class="seg" id="modes"><button data-m="solo">Medir yo</button><button data-m="host">Anfitrión</button><button data-m="sensor">Sensor</button></div>
+
+<!-- ============ RESULTADO PRINCIPAL ============ -->
+<section class="hero" id="hero" data-mode="solo sensor">
+  <div class="orb" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16.2a5 5 0 0 1 6 0M12 20h.01"/></svg></div>
+  <div class="cat" id="cat">Midiendo…</div>
+  <div class="big">≈ <span id="dist">--</span> <small>metros del WiFi</small></div>
+  <div class="scale" id="scale"><span>Cerca</span><span>Media</span><span>Lejos</span></div>
+  <p class="hint">Señal <b id="qual">--</b> (<b id="rssi">--</b> dBm)</p>
+  <button id="isNear" class="wide">Aquí para mí es “cerca”</button>
+  <p class="hint" id="nearMsg">Quédate quieta unos 15 segundos antes de confiar en el resultado.</p>
+</section>
+
+<!-- ============ RADAR ============ -->
+<section class="card" data-mode="solo host">
+  <div class="rwrap">
+    <svg viewBox="0 0 600 600" id="radar" role="img" aria-label="Radar de distancia al punto de acceso">
+      <g id="grid"></g>
+      <g id="dyn"></g>
+    </svg>
+    <div class="zoom"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button></div>
+  </div>
+  <div class="foot"><span>Alcance: <b id="range">4 m</b></span><span>Usa + y − para el zoom</span></div>
+  <div data-mode="solo" style="margin-top:12px">
+    <label for="ang">Dirección en el radar: <b id="angv">90</b>°</label>
+    <input id="ang" type="range" min="0" max="359" step="1">
+    <p class="hint">El WiFi mide distancia, no dirección. Este ángulo lo eliges tú como referencia.</p>
+  </div>
+</section>
+
+<!-- ============ ANFITRIÓN ============ -->
+<section class="card" data-mode="host">
+  <h2>Celulares sensores</h2>
+  <p class="hint" id="pempty">Esperando sensores. Activa tu zona WiFi, conecta otros celulares a ella y pon la app de cada uno en modo Sensor.</p>
+  <div id="plist"></div>
+  <p class="hint">La distancia sale de la señal real que cada celular mide y envía. El ángulo lo ajustas tú. En este modo escribe A y n a mano (abajo, en Calibración).</p>
+</section>
+
+<!-- ============ SENSOR ============ -->
+<section class="card" data-mode="sensor">
+  <h2>Modo sensor</h2>
+  <label for="sname">Nombre de este celular</label>
+  <input id="sname" maxlength="16" placeholder="Ej. Celular de Ana">
+  <p class="hint" id="sStat">inactivo</p>
+  <p class="hint">Este celular debe estar conectado a la zona WiFi del anfitrión. Envía su señal cada 2 segundos (puerto 8080). Úsalo solo en una red de confianza.</p>
+</section>
+
+<!-- ============ DATOS DE LA RED ============ -->
+<details data-mode="solo sensor"><summary>Datos de la red</summary><div>
+  <div class="chips">
+    <div class="chip"><span>Red (SSID)</span><b id="ssid">--</b></div>
+    <div class="chip"><span>Punto de acceso (BSSID)</span><b id="bssid">--</b></div>
+    <div class="chip"><span>Banda</span><b id="band">--</b></div>
+    <div class="chip"><span>Velocidad de enlace</span><b id="speed">--</b></div>
+    <div class="chip"><span>Puerta de enlace</span><b id="gw">--</b></div>
+    <div class="chip"><span>Lectura sin filtrar</span><b><span id="rssiAvg">--</span></b></div>
+  </div>
+  <svg class="spark" viewBox="0 0 300 80" preserveAspectRatio="none"><polyline id="sparkR" points=""/><polyline id="spark" points=""/></svg>
+  <p class="hint">Gris: lecturas reales (saltan). Rosa: señal filtrada (la que usa la app). Escala de −100 a −20 dBm.</p>
+  <p class="hint"><b>Medido:</b> señal, red, banda, velocidad. <b>Estimado:</b> distancia (según A y n). <b>No disponible:</b> posición de otros equipos y dirección del punto de acceso; Android no lo permite.</p>
+  <button id="gwBtn" class="wide" hidden>Abrir la página de la puerta de enlace</button>
+</div></details>
+
+<!-- ============ CALIBRACIÓN ============ -->
+<details data-mode="solo sensor host"><summary>Calibración</summary><div>
+  <div data-mode="solo sensor">
+    <p class="hint"><code>d = 10^((A − RSSI) / (10·n))</code></p>
+    <p class="hint" id="sens"></p>
+    <p class="hint">Posición con el ángulo elegido: <b id="xy">--</b></p>
+  </div>
+  <div class="grid2" style="margin-top:10px">
+    <div><label for="inA">A: señal a 1 m (dBm)</label><input id="inA" type="number" step="0.5" inputmode="decimal"></div>
+    <div><label for="inN">n: pérdida (2 a 4)</label><input id="inN" type="number" step="0.05" inputmode="decimal"></div>
+  </div>
+  <button id="calA" class="wide">1) Calibrar A: estoy a 1 m del WiFi</button>
+  <div class="row" style="margin-top:8px"><div style="flex:0 0 90px"><input id="inD" type="number" step="0.5" value="5" inputmode="decimal" aria-label="Distancia conocida en metros"></div><button id="calN">2) Calibrar n a esta distancia (m)</button></div>
+  <button id="reset" class="wide soft">Restaurar A = −30 y n = 3,5</button>
+  <p class="hint" id="calMsg"></p>
+  <p class="hint">Al calibrar, quédate quieta unos 15 segundos con visión directa al WiFi. Cada medición usa 15 lecturas y toma la mediana, para ignorar los saltos.</p>
+</div></details>
+
+<!-- ============ HITO 5 ============ -->
+<details data-mode="solo"><summary>Medir con cinta métrica (Hito 5)</summary><div>
+  <p class="hint">Párate a 1, 2, 3, 5, 8, 10 y 15 m del WiFi. En cada punto escribe la distancia y pulsa Medir: la app promedia 10 lecturas reales.</p>
+  <div class="row"><div style="flex:0 0 90px"><input id="mD" type="number" step="0.5" min="0.5" value="1" inputmode="decimal" aria-label="Distancia real en metros"></div><button id="mBtn">Medir a esta distancia (m)</button></div>
+  <p class="hint" id="capMsg"></p>
+  <div style="overflow-x:auto"><table id="mt" style="width:100%;border-collapse:collapse;font-size:.85rem"></table></div>
+  <div class="row" style="margin-top:10px"><button id="fit">Ajustar A y n</button><button id="mClr" class="soft">Borrar</button></div>
+  <p class="hint" id="fitMsg"></p>
+  <p class="hint">El ajuste usa mínimos cuadrados con RSSI = A − 10·n·x, donde x = log₁₀(d).</p>
+</div></details>
+
+<!-- ============ MARCADORES ============ -->
+<details data-mode="solo host"><summary>Marcadores manuales</summary><div>
+  <p class="hint">Puntos que tú escribes (por ejemplo, dónde está la laptop). No son lecturas del WiFi.</p>
+  <div id="mlist"></div>
+  <div class="grid2" style="margin-top:10px">
+    <div><label for="mn">Nombre</label><input id="mn" maxlength="16" placeholder="Laptop"></div>
+    <div><label for="mr">Distancia (m)</label><input id="mr" type="number" step="0.5" min="0.5" inputmode="decimal"></div>
+    <div><label for="ma">Ángulo (°)</label><input id="ma" type="number" step="1" inputmode="decimal"></div>
+    <div style="align-self:end"><button id="addM" style="width:100%">Agregar</button></div>
+  </div>
+</div></details>
+
+<script>
+const $=id=>document.getElementById(id);
+const C=300,OUT=250;
+const ZOOMS=[2,4,8,12,16,20,30,45];
+const ld=(k,d)=>{try{const v=localStorage.getItem('rw_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem('rw_'+k,JSON.stringify(v))}catch(e){}};
+let A=ld('A',-30),N=ld('n',3.5),ang=ld('ang',90),zi=Math.min(ld('zi',1),ZOOMS.length-1),marks=ld('marks',[]);
+let mode=ld('mode','solo'),peers=[],pang=ld('pang',{}),rows={};
+let meas=ld('meas',[]),cap=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const median=a=>{const s=[...a].sort((x,y)=>x-y),k=s.length>>1;return s.length%2?s[k]:(s[k-1]+s[k])/2};
+const validR=r=>typeof r==='number'&&r>-120&&r<0;
+
+/* ---------- Filtro de señal ----------
+   1) Mediana de las últimas WIN lecturas: descarta saltos aislados.
+   2) Suavizado exponencial: lento si la señal está quieta, rápido si de verdad te moviste. */
+const WIN=15;
+class Filt{
+  constructor(){this.b=[];this.e=null;this.h=null;this.n=0}
+  add(x){
+    this.b.push(x);if(this.b.length>WIN)this.b.shift();
+    const m=median(this.b);this.n++;
+    if(this.e===null||this.n<5)this.e=m;
+    else{const d=Math.abs(m-this.e);this.e+=(d>8?.35:.08)*(m-this.e)}
+    // Zona muerta: el valor mostrado solo cambia si la diferencia llega a 3 dB
+    if(this.h===null||this.n<=5||Math.abs(this.e-this.h)>=3)this.h=this.e;
+    return this.h;
+  }
+}
+/* Distancia: se redondea y solo cambia si el cambio es claro (evita que "tiemble") */
+const shown={};
+const stepOf=d=>d<2?.1:d<10?.5:1;
+function stable(d,k){const s=stepOf(d),p=shown[k];if(p===undefined||Math.abs(d-p)>s*.7)shown[k]=Math.round(d/s)*s;return shown[k]}
+const fmtD=d=>d<10?d.toFixed(1):d.toFixed(0);
+/* Cerca / Media / Lejos con histéresis: para cambiar de categoría hay que pasarse del límite por HYS dB */
+const LIM=ld('lim',[-64,-71]),HYS=3;   // Cerca ≥ −64 dBm · Media ≥ −71 dBm · Lejos < −71 dBm
+const csMap={};
+const CATS=['Cerca','Media','Lejos'],COL=['var(--ok)','var(--mid)','var(--bad)'];
+function catIdx(r,k){
+  const [a,b]=LIM,c=csMap[k];
+  if(c===undefined)return csMap[k]=r>=a?0:r>=b?1:2;
+  const t0=c===0?a-HYS:a+HYS,t1=c<=1?b-HYS:b+HYS;
+  return csMap[k]=r>=t0?0:r>=t1?1:2;
+}
+const quality=r=>r>=-55?['Excelente',4]:r>=-65?['Buena',3]:r>=-75?['Regular',2]:r>=-85?['Débil',1]:['Muy débil',0];
+
+let hist=[],fh=[],last=null,F=new Filt();
+const fv=()=>F.n>=5?F.h:null;
+function resetF(){F=new Filt();hist=[];fh=[];delete shown.me;delete csMap.me}
+const dist=r=>Math.max(.05,Math.pow(10,(A-r)/(10*N)));   // d = 10^((A − RSSI)/(10·n))
+const rad=()=>ang*Math.PI/180;
+const pt=(r,a)=>{const v=ZOOMS[zi],rr=Math.min(r*OUT/v,OUT),t=a*Math.PI/180;return{x:C+rr*Math.cos(t),y:C-rr*Math.sin(t),out:r>v,rr}};
+
+/* ---------- Radar ---------- */
+function drawGrid(){
+  const v=ZOOMS[zi];
+  let s=`<circle class="disc" cx="${C}" cy="${C}" r="${OUT}"/>`;
+  s+=`<line class="ax" x1="${C-OUT}" y1="${C}" x2="${C+OUT}" y2="${C}"/><line class="ax" x1="${C}" y1="${C-OUT}" x2="${C}" y2="${C+OUT}"/>`;
+  for(let i=1;i<4;i++)s+=`<circle class="ring" cx="${C}" cy="${C}" r="${OUT*i/4}"/>`;
+  for(let i=1;i<=4;i++)s+=`<text class="rl" x="${C+6}" y="${C-OUT*i/4+22}">${+(v*i/4).toFixed(1)} m</text>`;
+  [[0,'0°'],[90,'90°'],[180,'180°'],[270,'270°']].forEach(([a,t])=>{const r=OUT+26,q=a*Math.PI/180;s+=`<text class="al" x="${C+r*Math.cos(q)}" y="${C-r*Math.sin(q)}">${t}</text>`});
+  s+=`<g class="sweep">`+[0,1,2,3,4,5].map(i=>{const q=a=>{const t=a*Math.PI/180;return (C+OUT*Math.cos(t))+' '+(C-OUT*Math.sin(t))};return `<path d="M${C} ${C}L${q(-i*10-10)}A${OUT} ${OUT} 0 0 1 ${q(-i*10)}Z" style="fill:var(--p)" opacity="${.3-i*.05}"/>`}).join('')+`</g><circle class="ping" cx="${C}" cy="${C}" r="12"/>`;
+  $('grid').innerHTML=s;$('range').textContent=v+' m';
+}
+function drawDyn(){
+  let s='';
+  marks.forEach(m=>{const p=pt(m.r,m.a);
+    s+=`<path class="man" d="M${p.x} ${p.y-10}L${p.x+10} ${p.y}L${p.x} ${p.y+10}L${p.x-10} ${p.y}Z"/><text class="lb" x="${p.x+14}" y="${p.y+6}">${esc(m.n)}</text>`});
+  const m=fv(),dd=shown.me;
+  if(mode==='host')s+=peersSvg();
+  else if(last&&last.conectado&&m!==null&&dd!==undefined){
+    const col=COL[csMap.me],p=pt(dd,ang),left=p.x>380;
+    s+=`<circle class="est" style="stroke:${col}" cx="${C}" cy="${C}" r="${p.rr}"/>`;
+    s+=`<line x1="${C}" y1="${C}" x2="${p.x}" y2="${p.y}" stroke="${col}" stroke-width="2" stroke-dasharray="6 6" opacity=".6"/>`;
+    s+=`<circle class="dot" style="fill:${p.out?'var(--card)':col};stroke:${p.out?col:'var(--card)'}" cx="${p.x}" cy="${p.y}" r="14"/>`;
+    s+=`<text class="lb" x="${p.x+(left?-20:20)}" y="${p.y-16}" text-anchor="${left?'end':'start'}">WiFi ${fmtD(dd)} m${p.out?' (fuera)':''}</text>`;
+  }
+  s+=`<circle class="me" cx="${C}" cy="${C}" r="10"/><text class="lb" x="${C+16}" y="${C+34}">${mode==='host'?'Anfitrión':'Tú'}</text>`;
+  $('dyn').innerHTML=s;
+}
+
+/* ---------- Lectura real ---------- */
+function poll(){
+  let d=null;
+  if(window.Android){try{d=JSON.parse(Android.readWifi())}catch(e){d=null}}
+  const prev=last;last=d;
+  if(d&&d.conectado){
+    if(prev&&prev.bssid&&d.bssid&&prev.bssid!==d.bssid)resetF();
+    if(validR(d.rssi)){
+      hist.push(d.rssi);if(hist.length>90)hist.shift();
+      F.add(d.rssi);fh.push(F.h);if(fh.length>90)fh.shift();
+      if(cap){
+        cap.v.push(d.rssi);$(cap.msg).textContent=`Midiendo ${cap.v.length}/${cap.need}… no te muevas`;
+        if(cap.v.length>=cap.need){const c=cap;cap=null;c.fn(c.v)}
+      }
+    }
+  }else resetF();
+  ui();pollPeers();
+}
+function ui(){
+  const d=last,ok=!!(d&&d.conectado),m=fv(),rdy=ok&&m!==null;
+  let st='Conectado',msg='';
+  if(!window.Android){st='Sin app Android';msg='Estás viendo la interfaz fuera de la app. Un navegador no puede leer la señal WiFi. Instala el APK y ábrela desde allí.'}
+  else if(!d){st='Error de lectura';msg='No se pudo leer el estado del WiFi.'}
+  else if(!d.wifiActivo){st='WiFi apagado';msg='Enciende el WiFi y conéctate a la red del repetidor.'}
+  else if(!d.conectado){st='Sin conexión';msg='El celular no está conectado a ninguna red WiFi.'}
+  else if(!d.permiso){msg='Falta el permiso de ubicación. Android lo exige para mostrar el nombre (SSID) y el BSSID de la red.'}
+  else if(!d.ubicacionActiva){msg='Activa la ubicación del celular. Android la exige para mostrar el nombre (SSID) y el BSSID.'}
+  if(mode==='host'){st=peers.length+' sensor(es)';msg=''}
+  $('pill').textContent=st;$('pill').className='pill'+((mode==='host'?peers.length>0:ok)?' on':'');
+  if(mode==='sensor'&&window.Android)$('sStat').textContent=Android.sensorStatus();
+  $('msg').textContent=msg;$('msg').hidden=!msg;
+  $('perm').hidden=!(d&&!d.permiso);
+
+  const hero=$('hero');
+  if(rdy){
+    const ci=catIdx(m,'me'),q=quality(m),dd=stable(dist(m),'me');
+    hero.className='hero c'+ci;$('cat').textContent=CATS[ci];
+    $('dist').textContent=fmtD(dd);$('qual').textContent=q[0];$('rssi').textContent=Math.round(m);
+    document.querySelectorAll('#scale span').forEach((e,i)=>e.classList.toggle('on',i===ci));
+    $('sens').textContent=`Con ±5 dBm de variación la distancia oscilaría entre ${dist(m+5).toFixed(1)} y ${dist(m-5).toFixed(1)} m. Por eso la app promedia y filtra.`;
+    $('xy').textContent=`(${(dd*Math.cos(rad())).toFixed(2)}, ${(dd*Math.sin(rad())).toFixed(2)}) m`;
+  }else{
+    hero.className='hero';$('cat').textContent=ok?'Midiendo…':'Sin señal';
+    $('dist').textContent='--';$('qual').textContent='--';$('rssi').textContent='--';
+    document.querySelectorAll('#scale span').forEach(e=>e.classList.remove('on'));
+    $('sens').textContent='';$('xy').textContent='--';
+  }
+  $('rssiAvg').textContent=ok&&hist.length?hist[hist.length-1]+' dBm':'--';
+  $('ssid').textContent=ok&&d.ssid?d.ssid:'--';
+  $('bssid').textContent=ok&&d.bssid?d.bssid:'--';
+  $('band').textContent=ok&&d.frecuenciaMHz?(d.frecuenciaMHz<3000?'2,4':d.frecuenciaMHz<5900?'5':'6')+' GHz':'--';
+  $('speed').textContent=ok&&d.velocidadMbps>0?d.velocidadMbps+' Mbps':'--';
+  $('gw').textContent=ok&&d.gateway?d.gateway:'--';
+  $('gwBtn').hidden=!(ok&&d.gateway);
+  const line=a=>{const n=Math.max(a.length-1,1);return a.map((v,i)=>(i*300/n).toFixed(1)+','+(80-(Math.min(-20,Math.max(-100,v))+100)).toFixed(1)).join(' ')};
+  $('sparkR').setAttribute('points',line(hist));$('spark').setAttribute('points',line(fh));
+  drawDyn();
+}
+
+/* ---------- Controles ---------- */
+$('isNear').onclick=()=>{
+  const m=fv();
+  if(m===null)return $('nearMsg').textContent='Espera a que termine de medir.';
+  if(m<-72)return $('nearMsg').textContent='Aquí la señal es muy débil para llamarla cerca.';
+  LIM[0]=Math.min(-64,Math.round(m)-3);LIM[1]=Math.min(-71,LIM[0]-6);sv('lim',LIM);delete csMap.me;
+  $('nearMsg').textContent='Listo, este lugar ahora cuenta como cerca.';ui();
+};
+$('perm').onclick=()=>window.Android&&Android.requestPermission();
+$('gwBtn').onclick=()=>last&&last.gateway&&Android.openGateway(last.gateway);
+const setZ=d=>{zi=Math.max(0,Math.min(ZOOMS.length-1,zi+d));sv('zi',zi);drawGrid();drawDyn()};
+$('zin').onclick=()=>setZ(-1);$('zout').onclick=()=>setZ(1);
+$('ang').oninput=e=>{ang=+e.target.value;sv('ang',ang);$('angv').textContent=ang;ui()};
+
+const say=t=>$('calMsg').textContent=t;
+function saveCal(){sv('A',A);sv('n',N);$('inA').value=A;$('inN').value=N;delete shown.me;ui();renderMeas()}
+$('inA').onchange=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(isFinite(v)&&v<0)A=v;saveCal()};
+$('inN').onchange=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(v>0&&v<=10)N=v;saveCal()};
+
+/* Captura de varias lecturas quietas → mediana (ignora saltos) */
+function startCap(need,msg,fn){
+  if(!(last&&last.conectado)){$(msg).textContent='Conéctate primero a la red del repetidor.';return}
+  cap={need,msg,v:[],fn};$(msg).textContent=`Midiendo 0/${need}… no te muevas`;
+}
+$('calA').onclick=()=>startCap(15,'calMsg',v=>{
+  const m=median(v);A=Math.round(m*10)/10;saveCal();say(`A = ${A} dBm (mediana de ${v.length} lecturas a 1 m).`)});
+$('calN').onclick=()=>{
+  const D=parseFloat($('inD').value);
+  if(!(D>=1.5))return say('Usa una distancia conocida de 1,5 m o más.');
+  startCap(15,'calMsg',v=>{
+    const m=median(v),n=(A-m)/(10*Math.log10(D));
+    if(!(n>=1&&n<=8))return say(`Salió n = ${n.toFixed(2)}, fuera del rango 1 a 8. Revisa A, la distancia o repite.`);
+    N=Math.round(n*100)/100;saveCal();say(`n = ${N} (señal ${m.toFixed(1)} dBm a ${D} m).`)});
+};
+$('reset').onclick=()=>{LIM[0]=-64;LIM[1]=-71;sv('lim',LIM);delete csMap.me;A=-30;N=3.5;saveCal();say('Valores iniciales restaurados.')};
+
+function renderMarks(){
+  $('mlist').innerHTML=marks.length?marks.map((m,i)=>`<div class="mrow"><span>${esc(m.n)} · ${m.r} m · ${m.a}°</span><button data-i="${i}">Quitar</button></div>`).join(''):'<p class="hint">Sin marcadores.</p>';
+}
+$('mlist').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){marks.splice(+i,1);sv('marks',marks);renderMarks();drawDyn()}};
+$('addM').onclick=()=>{
+  const r=parseFloat($('mr').value),a=parseFloat($('ma').value);
+  if(!(r>0)||!isFinite(a)||marks.length>=8)return;
+  marks.push({n:$('mn').value.trim().slice(0,16)||'Punto',r,a:((a%360)+360)%360});
+  sv('marks',marks);$('mn').value=$('mr').value=$('ma').value='';renderMarks();drawDyn();
+};
+
+/* ---------- Hito 5: mediciones, error y ajuste ---------- */
+function renderMeas(){
+  let s='<tr><th>d real</th><th>RSSI medido</th><th>RSSI teórico</th><th>d estimada</th><th>Error</th></tr>';
+  meas.forEach(m=>{const th=A-10*N*Math.log10(m.D),e=dist(m.r),er=e-m.D;
+    s+=`<tr><td>${m.D} m</td><td>${m.r}</td><td>${th.toFixed(1)}</td><td>${e.toFixed(1)} m</td><td>${er>=0?'+':''}${er.toFixed(1)} m (${(er/m.D*100).toFixed(0)}%)</td></tr>`});
+  $('mt').innerHTML=meas.length?s:'';
+}
+$('mBtn').onclick=()=>{
+  const D=parseFloat($('mD').value);
+  if(!(D>0))return;
+  startCap(10,'capMsg',v=>{
+    meas.push({D,r:Math.round(mean(v)*10)/10});meas.sort((a,b)=>a.D-b.D);sv('meas',meas);
+    $('capMsg').textContent='Medición guardada.';renderMeas()});
+};
+$('mClr').onclick=()=>{meas=[];sv('meas',meas);renderMeas();$('fitMsg').textContent=''};
+$('fit').onclick=()=>{
+  const say2=t=>$('fitMsg').textContent=t;
+  if(meas.length<2)return say2('Necesitas al menos 2 mediciones a distancias distintas (mejor 5 o más).');
+  const xs=meas.map(m=>Math.log10(m.D)),ys=meas.map(m=>m.r),k=xs.length;
+  const mx=mean(xs),my=mean(ys);
+  let sxx=0,sxy=0;for(let i=0;i<k;i++){sxx+=(xs[i]-mx)**2;sxy+=(xs[i]-mx)*(ys[i]-my)}
+  if(sxx<1e-9)return say2('Usa distancias diferentes entre sí.');
+  const b=sxy/sxx,a=my-b*mx,nn=-b/10;
+  let st=0,sr=0;for(let i=0;i<k;i++){st+=(ys[i]-my)**2;sr+=(ys[i]-(a+b*xs[i]))**2}
+  const r2=st?1-sr/st:1;
+  if(!(nn>0&&nn<=10&&a<0))return say2(`El ajuste dio A = ${a.toFixed(1)} y n = ${nn.toFixed(2)}, valores no válidos. Repite las mediciones.`);
+  A=Math.round(a*10)/10;N=Math.round(nn*100)/100;saveCal();
+  say2(`Ajuste aplicado: A = ${A} dBm, n = ${N}, R² = ${r2.toFixed(3)}.`);
+};
+
+/* ---------- Modos: solo / anfitrión / sensor ---------- */
+const peerF={};
+function peersSvg(){
+  let s='';
+  peers.forEach(p=>{const c=COL[p.ci],q=pt(p.d,pang[p.id]??90),l=q.x>380;
+    s+=`<circle class="est" style="stroke:${c};stroke-opacity:.4;stroke-width:2" cx="${C}" cy="${C}" r="${q.rr}"/>`
+      +`<circle class="dot" style="fill:${q.out?'var(--card)':c};stroke:${q.out?c:'var(--card)'}" cx="${q.x}" cy="${q.y}" r="13"/>`
+      +`<text class="lb" x="${q.x+(l?-19:19)}" y="${q.y-15}" text-anchor="${l?'end':'start'}">${esc(p.name)} ${fmtD(p.d)} m</text>`});
+  return s;
+}
+function pollPeers(){
+  if(mode!=='host'||!window.Android)return;
+  let a=[];try{a=JSON.parse(Android.getPeers())}catch(e){}
+  const ids=new Set(a.map(p=>p.id));
+  a=a.filter(p=>{
+    const f=peerF[p.id]||(peerF[p.id]=new Filt());
+    if(validR(p.rssi))f.add(p.rssi);
+    if(f.n<3)return false;
+    p.avg=f.h;p.d=stable(dist(p.avg),p.id);p.ci=catIdx(p.avg,p.id);
+    if(pang[p.id]===undefined){pang[p.id]=(90+45*Object.keys(pang).length)%360;sv('pang',pang)}
+    return true;
+  });
+  Object.keys(peerF).forEach(id=>{if(!ids.has(id)){delete peerF[id];delete shown[id];delete csMap[id]}});
+  peers=a;renderPeers();
+  $('pempty').hidden=a.length>0;
+  if(!a.length)$('pempty').textContent=Android.hostOk()?'Esperando sensores. Activa tu zona WiFi, conecta otros celulares a ella y pon la app de cada uno en modo Sensor.':'No se pudo abrir el puerto 8080 en este celular.';
+  ui();
+}
+function renderPeers(){
+  const box=$('plist');
+  Object.keys(rows).forEach(id=>{if(!peers.some(p=>p.id===id)){rows[id].remove();delete rows[id]}});
+  peers.forEach(p=>{
+    let r=rows[p.id];
+    if(!r){
+      r=rows[p.id]=document.createElement('div');r.className='peer';
+      r.innerHTML='<div class="row"><b class="pn" style="flex:2"></b><span class="pi" style="text-align:right"></span></div><label>Ángulo manual: <b class="pa"></b>° (no medido)</label><input type="range" min="0" max="359">';
+      const inp=r.querySelector('input');inp.value=pang[p.id];r.querySelector('.pa').textContent=pang[p.id];
+      inp.oninput=e=>{pang[p.id]=+e.target.value;sv('pang',pang);r.querySelector('.pa').textContent=e.target.value;drawDyn()};
+      box.appendChild(r);
+    }
+    r.querySelector('.pn').textContent=p.name;
+    r.querySelector('.pi').innerHTML=`<b style="color:${COL[p.ci]}">${CATS[p.ci]}</b> · ${Math.round(p.avg)} dBm · ${fmtD(p.d)} m`;
+  });
+}
+function setMode(m){
+  if(window.Android){
+    try{Android.stopHost();Android.stopSensor();
+      if(m==='host')Android.startHost();
+      if(m==='sensor')Android.startSensor($('sname').value||'')}catch(e){}
+  }
+  mode=m;sv('mode',m);peers=[];
+  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  document.querySelectorAll('[data-mode]').forEach(e=>e.hidden=!e.dataset.mode.split(' ').includes(m));
+  drawDyn();ui();
+}
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$('sname').value=ld('sname','');
+$('sname').onchange=e=>{sv('sname',e.target.value);if(mode==='sensor')setMode('sensor')};
+
+/* ---------- Inicio ---------- */
+$('inA').value=A;$('inN').value=N;$('ang').value=ang;$('angv').textContent=ang;
+drawGrid();renderMarks();renderMeas();setMode(mode);poll();setInterval(poll,1000);
+</script>
+</body>
+</html>
